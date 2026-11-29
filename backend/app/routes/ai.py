@@ -6,6 +6,19 @@ from app.services.ai_service import predict_sign
 
 ai_bp = Blueprint("ai", __name__)
 
+_server_voice_enabled = True
+
+@ai_bp.route("/api/voice/toggle", methods=["POST"])
+def toggle_server_voice():
+    global _server_voice_enabled
+    data = request.get_json(silent=True) or {}
+    if "enabled" in data:
+        _server_voice_enabled = bool(data["enabled"])
+    else:
+        _server_voice_enabled = not _server_voice_enabled
+    return jsonify({"success": True, "voice_enabled": _server_voice_enabled})
+
+
 _last_spoken_sign = ""
 _last_spoken_time = 0.0
 
@@ -56,7 +69,7 @@ def predict():
         confidence = float(result.get("confidence", 0))
         now = time.time()
 
-        if sign_class in SIGN_PHRASES and confidence >= 65.0:
+        if _server_voice_enabled and sign_class in SIGN_PHRASES and confidence >= 65.0:
             if sign_class != _last_spoken_sign or (now - _last_spoken_time) >= 4.0:
                 _last_spoken_sign = sign_class
                 _last_spoken_time = now

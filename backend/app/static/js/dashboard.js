@@ -1703,7 +1703,13 @@ async function captureCameraFrame() {
 
 
 
-async function startCamera() {
+fetch(CAMERA_API.start, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+            source: (document.getElementById("camera-source-input")?.value || "0").trim()
+        })
+    });async function startCamera() {
 
 
 
@@ -2347,7 +2353,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
         toggleBtn.addEventListener("click", () => {
 
-            voiceEnabled = !voiceEnabled;
+            voiceEnabled = !voiceEnabled; fetch("/api/voice/toggle", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ enabled: voiceEnabled }) }).catch(() => {});
 
             toggleBtn.textContent = voiceEnabled ? "🔊 Voix : ON" : "🔇 Voix : OFF";
 
