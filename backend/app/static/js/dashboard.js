@@ -8,7 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
     srcInput.id = "camera-source-input";
     srcInput.type = "text";
     srcInput.placeholder = "0 = Webcam PC | ou http://IP:8080/video";
-    srcInput.value = "0";
+    srcInput.value = "http://10.58.213";
     srcInput.style.cssText = "width: 100%; margin: 4px 0 8px 0; padding: 5px 8px; font-size: 0.75rem; border-radius: 6px; background: #121826; color: #F8FAFC; border: 1px solid #6C63FF;";
     startBtn.parentElement.insertBefore(srcInput, startBtn);
 });
