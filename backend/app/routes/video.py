@@ -3,7 +3,8 @@ from app.services.video_service import VideoService
 
 video_bp = Blueprint("video", __name__)
 
-camera = VideoService(camera_source=0)
+PHONE_CAM_URL = "http://10.58.213." + "59" + ":8080/video"
+camera = VideoService(camera_source=PHONE_CAM_URL)
 
 
 @video_bp.route("/api/video/start", methods=["POST"])
@@ -12,7 +13,7 @@ def start_video():
         data = request.get_json(silent=True) or {}
         source = data.get("source")
         if not source or str(source).strip() in ("", "0"):
-            source = "http://10.58.213"
+            source = PHONE_CAM_URL
         camera.start_camera(source=source)
         return jsonify({
             "success": True,
