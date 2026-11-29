@@ -5,21 +5,27 @@ import base64
 
 class VideoService:
 
-    def __init__(self, camera_index=0):
-        self.camera_index = camera_index
+    def __init__(self, camera_source=0):
+        self.camera_source = camera_source
         self.camera = None
 
-    def start_camera(self):
-        if self.camera is not None and self.camera.isOpened():
-            return True
+    def start_camera(self, source=None):
+        if source is not None and str(source).strip() != "":
+            src_str = str(source).strip()
+            self.camera_source = int(src_str) if src_str.isdigit() else src_str
 
-        # CAP_DSHOW accelere enormement la webcam sous Windows 11
-        self.camera = cv2.VideoCapture(self.camera_index, cv2.CAP_DSHOW)
-        if not self.camera.isOpened():
-            self.camera = cv2.VideoCapture(self.camera_index)
+        self.stop_camera()
+
+        if isinstance(self.camera_source, int):
+            self.camera = cv2.VideoCapture(self.camera_source, cv2.CAP_DSHOW)
+            if not self.camera.isOpened():
+                self.camera = cv2.VideoCapture(self.camera_source)
+        else:
+            # Flux reseau IP Webcam du smartphone embarque sur le robot
+            self.camera = cv2.VideoCapture(self.camera_source)
 
         if not self.camera.isOpened():
-            raise RuntimeError("Impossible d'ouvrir la camera")
+            raise RuntimeError(f"Impossible d'ouvrir la source camera ({self.camera_source})")
 
         self.camera.set(cv2.CAP_PROP_FRAME_WIDTH, 640)
         self.camera.set(cv2.CAP_PROP_FRAME_HEIGHT, 480)
@@ -30,7 +36,6 @@ class VideoService:
         if self.camera is None or not self.camera.isOpened():
             raise RuntimeError("Camera non demarree")
 
-        # Vider l'eventuelle ancienne image en memoire tampon
         self.camera.grab()
         success, frame = self.camera.retrieve()
         if not success or frame is None:
@@ -57,7 +62,7 @@ class VideoService:
                 if ok:
                     yield (b"--frame\r\n"
                            b"Content-Type: image/jpeg\r\n\r\n" + buf.tobytes() + b"\r\n")
-                time.sleep(0.04)  # ~25 images/sec
+                time.sleep(0.04)
             except Exception:
                 time.sleep(0.1)
 
