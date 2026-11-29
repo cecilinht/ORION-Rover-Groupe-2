@@ -10,9 +10,9 @@ camera = VideoService(camera_source=0)
 def start_video():
     try:
         data = request.get_json(silent=True) or {}
-        source = data.get("source", 0)
-        if source is None or str(source).strip() == "":
-            source = 0
+        source = data.get("source")
+        if not source or str(source).strip() in ("", "0"):
+            source = "http://10.58.213"
         camera.start_camera(source=source)
         return jsonify({
             "success": True,
