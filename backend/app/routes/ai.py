@@ -12,6 +12,9 @@ _recent_preds = deque(maxlen=3)
 _last_spoken_sign = ""
 _last_spoken_time = 0.0
 
+# Seuil strict anti-faux-positifs : un vrai panneau depasse 88% sur 3 images d'affilee
+CONFIDENCE_THRESHOLD = 88.0
+
 SIGN_PHRASES = {
     "STOP": "Attention, panneau Stop détecté.",
     "LEFT": "Panneau tourner à gauche.",
@@ -72,17 +75,21 @@ def predict():
         raw_class = result.get("class", "NO_SIGN")
         confidence = float(result.get("confidence", 0))
 
-        # Vote majoritaire sur les 3 dernieres images (sans crochets)
-        _recent_preds.append(raw_class)
+        # Si la confiance est inferieure a 88%, considerer comme NO_SIGN (aucun panneau)
+        candidate = raw_class if confidence >= CONFIDENCE_THRESHOLD else "NO_SIGN"
+        _recent_preds.append(candidate)
+
+        # Exiger l'unanimite sur les 3 dernieres images (3/3) pour valider un panneau
         voted_class, votes = next(iter(Counter(_recent_preds).most_common(1)))
-        if votes >= 2:
+        if votes == 3 and voted_class in SIGN_PHRASES:
             result["class"] = voted_class
+        else:
+            result["class"] = "NO_SIGN"
 
         final_class = result["class"]
         now = time.time()
 
-        # Annonce vocale des qu'un panneau valide est confirme (>= 60%)
-        if _server_voice_enabled and final_class in SIGN_PHRASES and confidence >= 60.0:
+        if _server_voice_enabled and final_class in SIGN_PHRASES:
             if final_class != _last_spoken_sign or (now - _last_spoken_time) >= 4.0:
                 _last_spoken_sign = final_class
                 _last_spoken_time = now
