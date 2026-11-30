@@ -29,3 +29,6 @@ htmlcov/
 # OS
 Thumbs.db
 .DS_Store
+
+ai/dataset/raw/kaggle_signs/
+ai/dataset/raw/kaggle_gtsrb/

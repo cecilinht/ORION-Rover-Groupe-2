@@ -1,25 +1,23 @@
-=== EVALUATION CNN HYBRIDE ORION-ROVER (6 CLASSES) ===
-Test Accuracy : 97.78%
-Test Loss     : 0.0617
+=== EVALUATION CNN MULTI-DATASETS ===
+Test Accuracy : 99.56%
+Test Loss : 0.0140
 
-Rapport par classe :
               precision    recall  f1-score   support
 
-        STOP     0.9623    1.0000    0.9808        51
-        LEFT     1.0000    0.9412    0.9697        51
-       RIGHT     0.9444    1.0000    0.9714        51
-        SLOW     1.0000    0.9412    0.9697        51
-     ARRIVAL     0.9706    1.0000    0.9851        33
-     NO_SIGN     1.0000    1.0000    1.0000        33
+        STOP     1.0000    1.0000    1.0000       119
+        LEFT     1.0000    1.0000    1.0000       108
+       RIGHT     1.0000    1.0000    1.0000       111
+        SLOW     1.0000    0.9840    0.9919       250
+     ARRIVAL     1.0000    1.0000    1.0000       177
+     NO_SIGN     0.9740    1.0000    0.9868       150
 
-    accuracy                         0.9778       270
-   macro avg     0.9795    0.9804    0.9794       270
-weighted avg     0.9788    0.9778    0.9777       270
+    accuracy                         0.9956       915
+   macro avg     0.9957    0.9973    0.9965       915
+weighted avg     0.9957    0.9956    0.9956       915
 
-Matrice de confusion (ordre: ['STOP', 'LEFT', 'RIGHT', 'SLOW', 'ARRIVAL', 'NO_SIGN']) :
-[[51  0  0  0  0  0]
- [ 0 48  3  0  0  0]
- [ 0  0 51  0  0  0]
- [ 2  0  0 48  1  0]
- [ 0  0  0  0 33  0]
- [ 0  0  0  0  0 33]]
+[[119   0   0   0   0   0]
+ [  0 108   0   0   0   0]
+ [  0   0 111   0   0   0]
+ [  0   0   0 246   0   4]
+ [  0   0   0   0 177   0]
+ [  0   0   0   0   0 150]]
