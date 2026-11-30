@@ -2468,3 +2468,59 @@ document.addEventListener("DOMContentLoaded", () => {
         isDragging = false;
     });
 });
+
+
+// ============================================================================
+// BOUCLE AUTOMATIQUE DE SCAN IA DES QUE LA CAMERA DEMARRE
+// ============================================================================
+let autoAiScanner = null;
+
+async function scanCurrentCameraFrame() {
+    const feed = document.getElementById("camera-feed");
+    if (!feed || !feed.src || !feed.src.includes("/api/video/stream")) return;
+
+    try {
+        const frameRes = await fetch("/api/video/frame");
+        const frameJson = await frameRes.json();
+        if (!frameJson.success || !frameJson.image) return;
+
+        const byteChars = atob(frameJson.image);
+        const byteNumbers = new Array(byteChars.length);
+        for (let i = 0; i < byteChars.length; i++) {
+            byteNumbers[i] = byteChars.charCodeAt(i);
+        }
+        const blob = new Blob([new Uint8Array(byteNumbers)], { type: "image/jpeg" });
+        const formData = new FormData();
+        formData.append("image", blob, "frame.jpg");
+
+        const aiRes = await fetch("/api/ai/predict", { method: "POST", body: formData });
+        const aiJson = await aiRes.json();
+        if (aiJson.success && aiJson.prediction && typeof updateAIResult === "function") {
+            updateAIResult(aiJson.prediction);
+        }
+    } catch (e) {
+        // Ignorer une frame ratee et continuer
+    }
+}
+
+document.addEventListener("DOMContentLoaded", () => {
+    const startBtn = document.getElementById("camera-start");
+    const stopBtn = document.getElementById("camera-stop");
+
+    if (startBtn) {
+        startBtn.addEventListener("click", () => {
+            if (autoAiScanner) clearInterval(autoAiScanner);
+            setTimeout(() => {
+                autoAiScanner = setInterval(scanCurrentCameraFrame, 800);
+            }, 1200);
+        });
+    }
+    if (stopBtn) {
+        stopBtn.addEventListener("click", () => {
+            if (autoAiScanner) {
+                clearInterval(autoAiScanner);
+                autoAiScanner = null;
+            }
+        });
+    }
+});
