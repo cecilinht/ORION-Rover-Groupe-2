@@ -72,9 +72,9 @@ def predict():
         raw_class = result.get("class", "NO_SIGN")
         confidence = float(result.get("confidence", 0))
 
-        # Vote majoritaire sur les 3 dernieres images pour eviter les confusions ponctuelles
+        # Vote majoritaire sur les 3 dernieres images (sans crochets)
         _recent_preds.append(raw_class)
-        voted_class, votes = Counter(_recent_preds).most_common(1)
+        voted_class, votes = next(iter(Counter(_recent_preds).most_common(1)))
         if votes >= 2:
             result["class"] = voted_class
 
