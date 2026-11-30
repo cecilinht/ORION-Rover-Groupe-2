@@ -75,16 +75,19 @@ def predict():
         raw_class = result.get("class", "NO_SIGN")
         confidence = float(result.get("confidence", 0))
 
-        # Si la confiance est inferieure a 88%, considerer comme NO_SIGN (aucun panneau)
-        candidate = raw_class if confidence >= CONFIDENCE_THRESHOLD else "NO_SIGN"
-        _recent_preds.append(candidate)
-
-        # Exiger l'unanimite sur les 3 dernieres images (3/3) pour valider un panneau
-        voted_class, votes = next(iter(Counter(_recent_preds).most_common(1)))
-        if votes >= 2 and voted_class in SIGN_PHRASES:
-            result["class"] = voted_class
+        # Validation immediate si confiance >= 82% (photo uploadee ou panneau net)
+        if raw_class in SIGN_PHRASES and confidence >= 82.0:
+            _recent_preds.clear()
+            _recent_preds.append(raw_class)
+            result["class"] = raw_class
         else:
-            result["class"] = "NO_SIGN"
+            candidate = raw_class if confidence >= 65.0 else "NO_SIGN"
+            _recent_preds.append(candidate)
+            voted_class, votes = next(iter(Counter(_recent_preds).most_common(1)))
+            if votes >= 2 and voted_class in SIGN_PHRASES:
+                result["class"] = voted_class
+            else:
+                result["class"] = "NO_SIGN"
 
         final_class = result["class"]
         now = time.time()
