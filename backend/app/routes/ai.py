@@ -13,7 +13,7 @@ _last_spoken_sign = ""
 _last_spoken_time = 0.0
 
 # Seuil strict anti-faux-positifs : un vrai panneau depasse 88% sur 3 images d'affilee
-CONFIDENCE_THRESHOLD = 88.0
+CONFIDENCE_THRESHOLD = 75.0
 
 SIGN_PHRASES = {
     "STOP": "Attention, panneau Stop détecté.",
@@ -81,7 +81,7 @@ def predict():
 
         # Exiger l'unanimite sur les 3 dernieres images (3/3) pour valider un panneau
         voted_class, votes = next(iter(Counter(_recent_preds).most_common(1)))
-        if votes == 3 and voted_class in SIGN_PHRASES:
+        if votes >= 2 and voted_class in SIGN_PHRASES:
             result["class"] = voted_class
         else:
             result["class"] = "NO_SIGN"
